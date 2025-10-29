@@ -47,7 +47,7 @@ namespace CodePulse.API.Controllers
 
         //Get: https://localhost:7025/api/Categories
         [HttpGet]
-        [Authorize(Roles = "Reader")]
+      
         public async Task<IActionResult> GetAllCategories()
         {
             var categories = await categoryRepository.GetAllAsync();
