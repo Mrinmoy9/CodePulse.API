@@ -2,6 +2,7 @@
 using CodePulse.API.Models.Domain;
 using CodePulse.API.Repositories.Interface;
 using Microsoft.EntityFrameworkCore;
+using System;
 
 namespace CodePulse.API.Repositories.Implementation
 {
@@ -21,9 +22,41 @@ namespace CodePulse.API.Repositories.Implementation
         }
 
        
-        public async Task<IEnumerable<Category>> GetAllAsync()
+        public async Task<IEnumerable<Category>> GetAllAsync(String? query = null, 
+            String? sortBy = null, String? sortDirection = null,
+            int? pageNumber = 1, int? pageSize = 100)
         {
-           return await dbContext.Categories.ToListAsync();
+            //query to DB making the categories as IQueryable
+            var categories = dbContext.Categories.AsQueryable();
+
+            //Filtering
+
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                categories = categories.Where(x => x.Name.Contains(query));
+            }
+
+            //Sorting
+            if (!string.IsNullOrWhiteSpace(sortBy))
+            {
+                if (string.Equals(sortBy, "Name", StringComparison.OrdinalIgnoreCase)) 
+                {
+                    var isAsc = string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase) ? true : false;
+
+                   categories = isAsc? categories.OrderBy(x=>x.Name) : categories.OrderByDescending(x=>x.Name);
+                }
+            }
+
+            //Pagination
+            //pagenumer 1 pagesize 5 - skip 0, take 5
+            //pagenumer 2 pagesize 5 - skip 5, take 5
+            //pagenumer 3 pagesize 5- skip 10, take 5
+
+            var skipResult = (pageNumber - 1) * pageSize;
+            categories = categories.Skip(skipResult ?? 0).Take(pageSize ?? 100);
+
+            return await categories.ToListAsync();
+            // return await dbContext.Categories.ToListAsync();
         }
 
         public async Task<Category?> GetByIdAsync(Guid id)
@@ -56,6 +89,13 @@ namespace CodePulse.API.Repositories.Implementation
             dbContext.Categories.Remove(existingCategory);
             await dbContext.SaveChangesAsync();
             return existingCategory;
+        }
+
+        public async Task<int> GetTotalCount()
+
+        {
+            return await dbContext.Categories.CountAsync();
+             
         }
     }
 }

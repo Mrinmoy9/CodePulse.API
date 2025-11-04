@@ -22,7 +22,7 @@ namespace CodePulse.API.Controllers
 
 
         [HttpPost]
-        [Authorize(Roles = "Writter")]
+       // [Authorize(Roles = "Writter")]
         public async Task<IActionResult> CreateCategory([FromBody]CreateCategoryRequestDTO request)
         {
             // Map DTO to Domain Model
@@ -45,12 +45,16 @@ namespace CodePulse.API.Controllers
             return Ok(response);
         }
 
-        //Get: https://localhost:7025/api/Categories
+        //Get: https://localhost:7025/api/Categories?query=.Net&sortBy=name&sortDirection=desc
         [HttpGet]
       
-        public async Task<IActionResult> GetAllCategories()
+        public async Task<IActionResult> GetAllCategories([FromQuery] String? query,
+            [FromQuery] string? sortBy,
+            [FromQuery] string? sortDirection,
+            [FromQuery] int? pageNumber,
+            [FromQuery] int? pageSize)
         {
-            var categories = await categoryRepository.GetAllAsync();
+            var categories = await categoryRepository.GetAllAsync(query, sortBy, sortDirection, pageNumber, pageSize);
             // Map Domain Model to DTO
             var response = new List<CategoryDTO>();
             foreach(var category in categories)
@@ -141,6 +145,16 @@ namespace CodePulse.API.Controllers
                 UrlHandle = category.UrlHandle
             };
             return Ok(response);
+        }
+
+        //GET:  https://localhost:7025/api/Categories/count
+        [HttpGet]
+        [Route("count")]
+
+        public async Task<IActionResult> GetCategoriesTotal()
+        {
+            var count = await categoryRepository.GetTotalCount();
+            return Ok(count);
         }
 
 
