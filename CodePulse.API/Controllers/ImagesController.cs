@@ -39,7 +39,8 @@ namespace CodePulse.API.Controllers
 
         // POST: https://localhost:7025/api/images
         [HttpPost]
-        public async Task<IActionResult> UploadImage([FromForm] IFormFile file,
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> UploadImage(IFormFile file,
             [FromForm] string fileName, [FromForm] string title)
         {
             ValidateFileUpload(file);
